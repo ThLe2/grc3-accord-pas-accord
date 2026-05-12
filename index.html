@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plutôt d'accord / Plutôt pas d'accord — TMK Performances</title>
+<style>
+  /* =========================================================
+     CHARTE TMK PERFORMANCES
+     Prune · Rose poudré · Vert charbon
+     ========================================================= */
+  :root {
+    --prune: #8C1E70;
+    --prune-dark: #5E1349;
+    --prune-light: #F4E6EE;
+    --rose: #C77BAA;
+    --rose-light: #FBE9F2;
+    --vert: #283C28;
+    --vert-moyen: #4A6B4A;
+    --vert-light: #E4ECE2;
+    --gris-fonce: #3C3C3C;
+    --gris-moyen: #8A7A85;
+    --gris-trame: #E8DCE5;
+    --fond: #FAF6F8;
+    --blanc: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--fond);
+    color: var(--gris-fonce);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ======================== HEADER ======================== */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 32px 24px;
+    background: linear-gradient(135deg, var(--prune-light) 0%, var(--rose-light) 100%);
+    border-radius: 16px;
+    border-left: 6px solid var(--prune-dark);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: "";
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 2px dashed var(--rose);
+    opacity: 0.4;
+  }
+  .header::after {
+    content: "";
+    position: absolute;
+    bottom: -60px; left: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 2px solid var(--prune);
+    opacity: 0.2;
+  }
+  .header-brand {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--vert);
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+  .header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    color: var(--prune-dark);
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+    line-height: 1.3;
+  }
+  .header .subtitle {
+    color: var(--gris-fonce);
+    font-size: 15px;
+    max-width: 640px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .header .subtitle .emoji {
+    font-size: 20px;
+    vertical-align: middle;
+  }
+
+  /* ===================== PROGRESS BAR ===================== */
+  .progress-wrap {
+    background: var(--blanc);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid var(--gris-trame);
+  }
+  .progress-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--vert);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--gris-trame);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--prune-dark), var(--rose));
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .progress-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--prune-dark);
+    white-space: nowrap;
+  }
+
+  /* ====================== QUESTION CARD ====================== */
+  .question {
+    background: var(--blanc);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    border: 1px solid var(--gris-trame);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    transition: all 0.3s ease;
+  }
+  .question.answered {
+    border-left: 5px solid var(--prune);
+  }
+  .question.correct {
+    border-left: 5px solid var(--vert);
+  }
+  .question.incorrect {
+    border-left: 5px solid var(--rose);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .q-number {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--vert);
+    color: var(--blanc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .q-text {
+    flex: 1;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    color: var(--prune-dark);
+    line-height: 1.4;
+    padding-top: 8px;
+    font-weight: 600;
+  }
+
+  /* ====================== CHOICE BUTTONS ====================== */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 520px) {
+    .choices { grid-template-columns: 1fr; }
+  }
+
+  .choice {
+    background: var(--blanc);
+    border: 2px solid var(--gris-trame);
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gris-fonce);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .choice:hover:not(:disabled) {
+    border-color: var(--prune);
+    background: var(--prune-light);
+    transform: translateY(-1px);
+  }
+  .choice .emoji {
+    font-size: 24px;
+  }
+  .choice.selected-agree {
+    border-color: var(--prune-dark);
+    background: var(--prune-light);
+    color: var(--prune-dark);
+  }
+  .choice.selected-disagree {
+    border-color: var(--rose);
+    background: var(--rose-light);
+    color: var(--prune-dark);
+  }
+  .choice:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .choice.selected-agree:disabled,
+  .choice.selected-disagree:disabled {
+    opacity: 1;
+  }
+
+  /* ==================== MOTIVATION TEXTAREA ==================== */
+  .motivation {
+    margin-bottom: 16px;
+  }
+  .motivation-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--vert);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .motivation-label .optional {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--gris-moyen);
+    font-size: 12px;
+    font-style: italic;
+  }
+  .motivation textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--gris-trame);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--gris-fonce);
+    background: var(--fond);
+    resize: vertical;
+    transition: all 0.2s ease;
+  }
+  .motivation textarea:focus {
+    outline: none;
+    border-color: var(--prune);
+    background: var(--blanc);
+  }
+  .motivation textarea:disabled {
+    background: var(--prune-light);
+    color: var(--prune-dark);
+    cursor: default;
+  }
+
+  /* ====================== VALIDATE BUTTON ====================== */
+  .validate-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--vert);
+    color: var(--blanc);
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .validate-btn:hover:not(:disabled) {
+    background: var(--vert-moyen);
+    transform: translateY(-1px);
+  }
+  .validate-btn:disabled {
+    background: var(--gris-trame);
+    color: var(--gris-moyen);
+    cursor: not-allowed;
+  }
+
+  /* ====================== FEEDBACK ====================== */
+  .feedback {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    display: none;
+    animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .feedback.show { display: block; }
+  .feedback.correct {
+    background: var(--vert-light);
+    border-left: 4px solid var(--vert);
+  }
+  .feedback.incorrect {
+    background: var(--rose-light);
+    border-left: 4px solid var(--rose);
+  }
+  .feedback-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .feedback.correct .feedback-header { color: var(--vert); }
+  .feedback.incorrect .feedback-header { color: var(--prune-dark); }
+  .feedback-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .feedback.correct .feedback-icon {
+    background: var(--vert); color: white;
+  }
+  .feedback.incorrect .feedback-icon {
+    background: var(--rose); color: white;
+  }
+  .feedback-answer {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--gris-fonce);
+    margin-bottom: 12px;
+    padding-left: 38px;
+  }
+  .feedback-answer strong {
+    color: var(--prune-dark);
+    font-style: normal;
+  }
+  .feedback-explanation {
+    padding-left: 38px;
+    font-size: 14.5px;
+    color: var(--gris-fonce);
+    line-height: 1.65;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ====================== SCORE SECTION ====================== */
+  .score-section {
+    margin-top: 40px;
+    text-align: center;
+    padding: 48px 32px;
+    background: linear-gradient(135deg, var(--vert) 0%, var(--vert-moyen) 100%);
+    border-radius: 20px;
+    color: var(--blanc);
+    display: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-section.show {
+    display: block;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .score-section::before {
+    content: "";
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    border: 2px dashed var(--rose);
+    opacity: 0.3;
+  }
+  .score-section::after {
+    content: "";
+    position: absolute;
+    bottom: -100px; left: -100px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    border: 2px solid var(--prune);
+    opacity: 0.25;
+  }
+  .score-label {
+    font-size: 12px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--rose);
+    font-weight: 700;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .score-value {
+    font-family: Georgia, serif;
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .score-total {
+    font-size: 18px;
+    color: var(--rose);
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .score-message {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-style: italic;
+    max-width: 520px;
+    margin: 0 auto 32px;
+    line-height: 1.5;
+    position: relative;
+    z-index: 1;
+  }
+  .restart-btn {
+    background: transparent;
+    color: var(--blanc);
+    border: 2px solid var(--rose);
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 1;
+  }
+  .restart-btn:hover {
+    background: var(--rose);
+    color: var(--prune-dark);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ====================== FOOTER ====================== */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--vert);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  /* ====================== ANTI-COPIE ======================
+     Empêche la sélection sur tout le document, sauf la zone
+     de saisie de motivation (où l'apprenant doit pouvoir écrire). */
+  html, body {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  textarea {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+  /* Empêche le glisser-déposer d'éventuelles images/textes */
+  img, .q-text, .feedback-explanation, .feedback-answer, .header h1, .header .subtitle {
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
+    user-drag: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-brand">TMK Performances · Exercice de réflexion</div>
+    <h1>Êtes-vous plutôt d'accord ou plutôt pas d'accord avec ces affirmations ?</h1>
+    <p class="subtitle">
+      Pour chaque proposition, indiquez votre position
+      <span class="emoji">😊</span> <strong>plutôt d'accord</strong> ou
+      <span class="emoji">😟</span> <strong>plutôt pas d'accord</strong>,
+      puis motivez votre choix avant de découvrir la correction.
+    </p>
+  </header>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-label">Progression</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-count"><span id="answeredCount">0</span>/7</div>
+  </div>
+
+  <!-- QUESTIONS -->
+  <div id="questions"></div>
+
+  <!-- SCORE -->
+  <div class="score-section" id="scoreSection">
+    <div class="score-label">Votre résultat</div>
+    <div class="score-value"><span id="scoreValue">0</span></div>
+    <div class="score-total">sur 7 affirmations</div>
+    <div class="score-message" id="scoreMessage"></div>
+    <button class="restart-btn" onclick="restart()">Recommencer l'exercice</button>
+  </div>
+
+  <div class="footer">TMK Performances</div>
+
+</div>
+
+<script>
+  // =================== DONNÉES DES AFFIRMATIONS ===================
+  const QUESTIONS = [
+    {
+      text: "Le commercial entend les aspirations inexprimées et suggère un désir d'amélioration.",
+      answer: "agree",
+      explanation: "Le commercial expert ne se limite pas à répondre aux besoins formulés. Il décode les non-dits, les signaux faibles, et propose ce que le client n'a pas su exprimer. C'est précisément ce qui distingue le commercial qui prend une commande de celui qui crée de la valeur."
+    },
+    {
+      text: "Le professionnel écoute plus qu'il ne parle.",
+      answer: "agree",
+      explanation: "C'est le fondement même de la posture commerciale efficace. Plus on écoute, plus on cerne le besoin réel, plus on ajuste sa proposition avec précision. Le client qui parle révèle ses attentes ; le commercial qui écoute construit sa réponse."
+    },
+    {
+      text: "Être confronté à un « non » est le seul véritable risque du rebond commercial.",
+      answer: "agree",
+      explanation: "Sur un rebond, le coût d'une tentative est minime : juste le temps de la conversation. Le client est déjà là, l'intérêt est avéré. Le seul vrai risque, c'est de ne pas oser proposer. Un « non » n'est jamais une perte, c'est simplement une information."
+    },
+    {
+      text: "On ne fait pas boire un âne qui n'a pas soif.",
+      answer: "agree",
+      explanation: "Sans besoin — exprimé ou latent — pas de vente possible. Détecter la « soif » du client est la première étape, et c'est précisément le rôle de l'écoute et du questionnement. Forcer une vente sans besoin, c'est se condamner à un client qui ne reviendra pas."
+    },
+    {
+      text: "Vendre c'est provoquer une intrusion dans la bulle de l'autre.",
+      answer: "disagree",
+      explanation: "C'est exactement la posture qu'il faut éviter. Bien vendre, ce n'est pas s'imposer : c'est entrer dans la bulle du client avec son consentement, en réponse à un besoin réel. Penser la vente comme une intrusion mène à des comportements défensifs ou agressifs, qui détruisent la relation."
+    },
+    {
+      text: "Pour obtenir l'attention d'un client, il faut éveiller son intérêt.",
+      answer: "agree",
+      explanation: "L'attention ne se commande pas, elle se mérite. C'est l'intérêt qui ouvre la porte à l'attention soutenue. Un client intéressé écoute ; un client à qui on s'impose se ferme. Éveiller l'intérêt, c'est partir de ce qui compte pour lui, pas de ce qu'on a à vendre."
+    },
+    {
+      text: "L'argument convainc par la gestion de la preuve et persuade grâce à la pertinence de son contenu.",
+      answer: "agree",
+      explanation: "Un bon argument se joue sur deux plans complémentaires : la solidité factuelle (la preuve qui rassure la raison) et l'adéquation au contexte client (la pertinence qui touche l'émotion et le besoin). L'un sans l'autre échoue : la preuve seule est froide, la pertinence seule manque de fondement."
+    }
+  ];
+
+  // =================== ÉTAT ===================
+  const state = QUESTIONS.map(() => ({
+    selected: null,        // 'agree' | 'disagree' | null
+    motivation: '',
+    validated: false
+  }));
+
+  // =================== RENDU ===================
+  function renderQuestions() {
+    const root = document.getElementById('questions');
+    root.innerHTML = '';
+    QUESTIONS.forEach((q, i) => {
+      const card = document.createElement('section');
+      card.className = 'question';
+      card.id = `q-${i}`;
+      card.innerHTML = `
+        <div class="q-header">
+          <div class="q-number">${String(i + 1).padStart(2, '0')}</div>
+          <div class="q-text">${q.text}</div>
+        </div>
+
+        <div class="choices">
+          <button class="choice" data-q="${i}" data-choice="agree">
+            <span class="emoji">😊</span>
+            <span>Plutôt d'accord</span>
+          </button>
+          <button class="choice" data-q="${i}" data-choice="disagree">
+            <span class="emoji">😟</span>
+            <span>Plutôt pas d'accord</span>
+          </button>
+        </div>
+
+        <div class="motivation">
+          <label class="motivation-label" for="motiv-${i}">
+            Motivez votre choix
+            <span class="optional">(en quelques mots, avant de valider)</span>
+          </label>
+          <textarea id="motiv-${i}" data-q="${i}"
+            placeholder="Pourquoi êtes-vous d'accord ou pas d'accord ?"></textarea>
+        </div>
+
+        <button class="validate-btn" data-validate="${i}" disabled>
+          Valider et voir la correction
+        </button>
+
+        <div class="feedback" id="feedback-${i}">
+          <div class="feedback-header">
+            <span class="feedback-icon"></span>
+            <span class="feedback-status"></span>
+          </div>
+          <div class="feedback-answer"></div>
+          <div class="feedback-explanation"></div>
+        </div>
+      `;
+      root.appendChild(card);
+    });
+
+    // Attacher les listeners
+    document.querySelectorAll('.choice').forEach(btn => {
+      btn.addEventListener('click', onChoiceClick);
+    });
+    document.querySelectorAll('textarea[data-q]').forEach(ta => {
+      ta.addEventListener('input', onMotivationChange);
+    });
+    document.querySelectorAll('[data-validate]').forEach(btn => {
+      btn.addEventListener('click', onValidate);
+    });
+  }
+
+  // =================== INTERACTIONS ===================
+  function onChoiceClick(e) {
+    const btn = e.currentTarget;
+    const i = parseInt(btn.dataset.q, 10);
+    const choice = btn.dataset.choice;
+    if (state[i].validated) return;
+
+    state[i].selected = choice;
+    updateChoiceVisual(i);
+    updateValidateButton(i);
+  }
+
+  function onMotivationChange(e) {
+    const i = parseInt(e.currentTarget.dataset.q, 10);
+    if (state[i].validated) return;
+    state[i].motivation = e.currentTarget.value;
+    updateValidateButton(i);
+  }
+
+  function updateChoiceVisual(i) {
+    const card = document.getElementById(`q-${i}`);
+    const btns = card.querySelectorAll('.choice');
+    btns.forEach(b => {
+      b.classList.remove('selected-agree', 'selected-disagree');
+      if (b.dataset.choice === state[i].selected) {
+        b.classList.add(state[i].selected === 'agree' ? 'selected-agree' : 'selected-disagree');
+      }
+    });
+  }
+
+  function updateValidateButton(i) {
+    const btn = document.querySelector(`[data-validate="${i}"]`);
+    const ready = state[i].selected !== null && state[i].motivation.trim().length >= 3;
+    btn.disabled = !ready;
+  }
+
+  function onValidate(e) {
+    const i = parseInt(e.currentTarget.dataset.validate, 10);
+    if (state[i].validated) return;
+    if (state[i].selected === null) return;
+
+    state[i].validated = true;
+    const q = QUESTIONS[i];
+    const isCorrect = state[i].selected === q.answer;
+    const card = document.getElementById(`q-${i}`);
+    const fb = document.getElementById(`feedback-${i}`);
+
+    // Style de la carte
+    card.classList.add('answered', isCorrect ? 'correct' : 'incorrect');
+
+    // Désactiver les contrôles
+    card.querySelectorAll('.choice').forEach(b => b.disabled = true);
+    card.querySelector(`textarea[data-q="${i}"]`).disabled = true;
+    e.currentTarget.disabled = true;
+    e.currentTarget.style.display = 'none';
+
+    // Construire le feedback
+    fb.classList.remove('correct', 'incorrect');
+    fb.classList.add(isCorrect ? 'correct' : 'incorrect', 'show');
+    fb.querySelector('.feedback-icon').textContent = isCorrect ? '✓' : '✗';
+    fb.querySelector('.feedback-status').textContent = isCorrect ? 'Bonne réponse' : 'Réponse à reconsidérer';
+
+    const answerLabel = q.answer === 'agree' ? 'Plutôt d\'accord' : 'Plutôt pas d\'accord';
+    fb.querySelector('.feedback-answer').innerHTML =
+      `La réponse attendue est <strong>« ${answerLabel} »</strong>.`;
+    fb.querySelector('.feedback-explanation').textContent = q.explanation;
+
+    updateProgress();
+    maybeShowScore();
+  }
+
+  function updateProgress() {
+    const answered = state.filter(s => s.validated).length;
+    document.getElementById('answeredCount').textContent = answered;
+    document.getElementById('progressFill').style.width = `${(answered / 7) * 100}%`;
+  }
+
+  function maybeShowScore() {
+    const allDone = state.every(s => s.validated);
+    if (!allDone) return;
+    const score = state.reduce((acc, s, i) => acc + (s.selected === QUESTIONS[i].answer ? 1 : 0), 0);
+    document.getElementById('scoreValue').textContent = score;
+
+    let message;
+    if (score === 7)      message = "Une maîtrise complète des fondamentaux de la posture commerciale. Continuez ainsi.";
+    else if (score >= 5)  message = "Une très bonne maîtrise des principes. Quelques nuances à approfondir.";
+    else if (score >= 3)  message = "Vous tenez les grandes lignes. Reprenez les corrections pour affiner.";
+    else                  message = "Une bonne occasion de revenir sur les fondamentaux de la vente supplémentaire.";
+    document.getElementById('scoreMessage').textContent = message;
+
+    const scoreSection = document.getElementById('scoreSection');
+    scoreSection.classList.add('show');
+    setTimeout(() => scoreSection.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+  }
+
+  function restart() {
+    state.forEach(s => { s.selected = null; s.motivation = ''; s.validated = false; });
+    document.getElementById('scoreSection').classList.remove('show');
+    renderQuestions();
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // =================== INIT ===================
+  renderQuestions();
+  updateProgress();
+
+  // =================== BLOCAGE COPIER-COLLER ===================
+  // Bloque la copie, le copier-coller, le menu contextuel,
+  // et les raccourcis clavier classiques d'extraction.
+  // Exception : la zone de motivation (TEXTAREA) reste utilisable
+  // pour que l'apprenant puisse y écrire et copier-coller son propre texte.
+
+  function isMotivationField(target) {
+    return target && target.tagName === 'TEXTAREA';
+  }
+
+  // 1. Bloquer la sélection à la souris (sauf textarea)
+  document.addEventListener('selectstart', (e) => {
+    if (!isMotivationField(e.target)) e.preventDefault();
+  });
+
+  // 2. Bloquer le menu contextuel (clic-droit) partout
+  document.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+  });
+
+  // 3. Bloquer la copie et le couper (sauf textarea)
+  ['copy', 'cut'].forEach(evt => {
+    document.addEventListener(evt, (e) => {
+      if (!isMotivationField(e.target)) {
+        e.preventDefault();
+        e.clipboardData && e.clipboardData.setData('text/plain', '');
+      }
+    });
+  });
+
+  // 4. Bloquer le glisser-déposer (sauf textarea)
+  document.addEventListener('dragstart', (e) => {
+    if (!isMotivationField(e.target)) e.preventDefault();
+  });
+
+  // 5. Bloquer les raccourcis clavier d'extraction
+  //    Ctrl/Cmd + C, X, A, S, P, U
+  //    et F12 / Ctrl+Shift+I / Ctrl+Shift+C (devtools)
+  document.addEventListener('keydown', (e) => {
+    const inMotivation = isMotivationField(e.target);
+    const k = e.key.toLowerCase();
+    const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+    // Bloquer Ctrl+C, Ctrl+X, Ctrl+A en dehors de la zone de motivation
+    if (ctrlOrMeta && !inMotivation && ['c', 'x', 'a'].includes(k)) {
+      e.preventDefault();
+      return;
+    }
+    // Bloquer Ctrl+S (sauvegarder la page), Ctrl+P (imprimer), Ctrl+U (source) partout
+    if (ctrlOrMeta && ['s', 'p', 'u'].includes(k)) {
+      e.preventDefault();
+      return;
+    }
+    // Bloquer F12 et Ctrl+Shift+I/J/C (devtools)
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+    if (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(k)) {
+      e.preventDefault();
+      return;
+    }
+  });
+</script>
+
+</body>
+</html>
